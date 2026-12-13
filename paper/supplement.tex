@@ -1,0 +1,109 @@
+\documentclass{article}
+\input{preamble}
+\title{Learning a Committee from Partial Rankings\\Supplementary Material}
+\begin{document}
+\maketitle
+\appendix
+
+\noindent\emph{Use of AI.} OpenAI Codex assisted with the proofs in Sections~\ref{app:count} and~\ref{app:finite} and the Lean formalization in Section~\ref{app:lean}. The paper's Use of AI statement describes the checks.
+
+\section{Exact Likelihood Calculation for the Posterior Bound}\label{app:count}
+
+Let $\mathcal P$ be the equality partition of the first $R$ slots of the $s$ rows. For a proposed set of marks $H'$ with at most one marked slot per row, let $I_0$ be the ordinary rows and $I_j$ the rows with a mark in band $j$. In band $\ell$ write $h_\ell$ for the number of marked classes, $f_\ell$ for the number of unmarked classes touching $I_0$, and $u_\ell$ for the remaining classes. For any feasible assignment its joint probability with $\mathcal P$ equals
+\begin{equation*}
+\begin{aligned}
+ &\left[\prod_{\ell=1}^Q(k)_{h_\ell}(d)_{f_\ell}(M-f_\ell)_{u_\ell}\right]\\
+ &\quad{}\times\left[\frac{p_0}{\prod_{\ell=1}^Q(d)_{b_\ell}}\right]^{|I_0|}\\
+ &\quad{}\times\prod_{j=1}^Q\left[
+ \frac{\alpha}{k\prod_{\ell=1}^Q(M)_{b_\ell-\mathbf 1_{\ell=j}}}
+ \right]^{|I_j|}.
+\end{aligned}
+\end{equation*}
+The first product assigns distinct pool identities to classes. Unrestricted public classes can also be ordinary names, so they draw from the entire remaining public pool. The type probability $b_j\alpha$ cancels the factor $1/b_j$ for the planted position. Multiplication of row probabilities is valid conditional on the identities. Random relabeling and completion of suffixes multiply all assignments by the same factor for any given observed rankings.
+
+Fix a class in band $j$ with $c$ occurrences and erase its mark. Put $\delta_\ell=\mathbf 1_{\ell=j}$. Of the formerly unrestricted public classes in band $\ell$, some $v_\ell\le c(b_\ell-\delta_\ell)$ now touch ordinary rows. Thus $\sum_\ell v_\ell\le c(R-1)$, since repeated positions in a class impose just one restriction. The new counts are
+\[
+ (h_\ell-\delta_\ell,\ f_\ell+v_\ell+\delta_\ell,\ u_\ell-v_\ell).
+\]
+First force the $v_\ell$ classes. For each such change $(f,u)\mapsto(f+1,u-1)$, the ratio of old to new public counts is $(M-f)/(d-f)\le M/(d-sR)$. Then, in band $j$, the former hidden class becomes an additional forced class. For the intermediate counts $(f,u)$, this costs
+\[
+ \begin{aligned}
+ \frac{(M-f)_u}{(d-f)(M-f-1)_u}
+ &=\frac{M-f}{(d-f)(M-f-u)}\\
+ &\le\frac{M}{(d-sR)(M-sR)}.
+ \end{aligned}
+\]
+The hidden factor contributes at most $k$. Together the last two factors are at most $2k/d$. The old-to-new ratio of row probabilities for each changed row is bounded by
+\[
+ \frac{\alpha}{k p_0}\prod_\ell\frac{(d)_{b_\ell}}{(M)_{b_\ell-\delta_\ell}}
+ \le \frac{\alpha d}{k p_0}\left(\frac d{M-R}\right)^{R-1}.
+\]
+Multiplying the factors proves the likelihood bound in the lemma, since $(1-1/(4R))^{-2(R-1)}\le e$. Conditioning on any set of other marks restricts both sides of the injective comparison to assignments retaining those marks.
+
+\section{Bounds for a Fixed Population Size}\label{app:finite}
+
+For the posterior construction, suppose $n\ge s$. Conditional on the pools, the randomly sampled rows in any order independent of their contents have the same product law as $s$ initial independent rows. Their numerical voter identities are independent of the row contents. Thus the posterior argument applies even to rules using those identities, the value of $n$ and fresh randomness. For any fixed marking, the hidden labels absent from the prefixes are uniform among labels outside the observed classes. Consequently for $z$ distinct output labels, $\ell$ of which appear in band $j$ and the rest of which are absent from the prefixes, their joint probability of membership in $Y_j$ is at most $(4e\alpha)^\ell(2k/m)^{z-\ell}$. Sum over ordered tuples and use $(N_j)_\ell\le N_j^\ell$ and $(U_0)_{z-\ell}\le U_0^{z-\ell}$ to obtain the factorial moment bound used in the paper,
+\[
+ \E[(J_j)_z\mid\text{data, coins}]
+ \le (4e\alpha N_j+2kU_0/m)^z .
+\]
+
+We now show that the complete characterization holds pointwise in $n$ for every $n\ge m^2$. The upper bounds already hold for each $n$. For the census lower bounds, the cyclic profiles and the pairwise independent construction each use $n_0\le m^2$ voters. Repeat each voter either $\lfloor n/n_0\rfloor$ or $\lceil n/n_0\rceil$ times, with multiplicities fixed before the hidden choice, to reach exactly $n$. For each utility assignment and each committee the ratio of welfare to the optimum can increase by at most a factor of two. Since the replicated observations remain independent of the hidden choice, the averaging arguments apply unchanged up to this factor. The missing-group bound need only be proved when $s<k$, since otherwise $k/s\le h$. Take $\beta=\lfloor nz/m\rfloor/n$ for $z\ge1$ in the missing-group construction. Then $z/(2m)\le\beta\le z/m$ and all group sizes are integers.
+
+For the posterior construction we are in the regime $s\le L_0\le m$, so $n\ge ms$. Fix the active band $j$, the pools, the sampled identities, their rankings and the chosen committee. Let $X$ be the total welfare from the unsampled voters and $\mu=\bar W_j(S)$. Their individual welfare values are independent in $[0,1]$ with conditional mean $\mu$. Put $v=1+n\mu$. For $0\le z\le1$, convexity gives $\exp(z/v)\le 1+(e-1)z/v$. Therefore
+\[
+ \begin{aligned}
+ \E[\exp(X/v)\mid j,\text{pools, data},S]
+ &\le \exp((e-1)n\mu/v)\\
+ &\le \exp(e-1).
+ \end{aligned}
+\]
+Since $w/p\le e^{w/p}$, we have $w^p\le p^p e^w$ for $w\ge0$. Taking $w=X/v$ gives $\E[(X/n)^p\mid j,\text{pools, data},S]\lessP n^{-p}+\mu^p$. The same per-capita moment order holds with an additional $(s/n)^p$ when we include the sampled voters. From the bound on $\bar W_j(S)$ and the bound on $Q^{-1}\sum_j\E J_j^p$,
+\[
+ \frac1Q\sum_{j=1}^Q \E\bar W_j(S)^p
+ \lessP m^{-p}+\frac{\alpha^p}{k^p(xQ)^a}
+ = 2m^{-p}.
+\]
+The final equality uses $(m\alpha)^p=k^p(xQ)^a$. In the random finite electorate, $\E(V/n)^p\ge(\E[V/n])^p\ge(\alpha/2)^p$ by the committee $Y_j$. For any putative worst-case distortion $D$, the pointwise inequality $V^p\le D\,\E[W(S)^p\mid\text{election}]$ persists after averaging over elections. These bounds imply $D\gtrP(m\alpha)^p$, as claimed.
+
+\paragraph{Simulating fresh voters in Lemmas 4 and 5.}
+Here $n$ is arbitrary. Put $d=\min\{s,n\}$ and take $N\le s$. Consider a stream $\mathbf i$ of $N$ independent uniform voter draws. Choose a uniform $d$-set $I$ containing all $b$ distinct voters in $\mathbf i$. Such a set exists because $b\le d$. By symmetry $I$ is uniform over all $d$-sets. Reversing the conditioning gives a simulation using the observed sample $I$ alone. For streams supported on $I$, the conditional probability is
+\[
+ q_I(\mathbf i)=\frac{\binom nd}{n^N\binom{n-b}{d-b}}.
+\]
+All other streams have probability zero. Averaging $q_I$ over $I$ recovers the uniform product law. This is also the law produced by the label simulation in Lemma~4, which preserves the equality pattern and assigns its classes uniformly to distinct voters in $I$.
+
+Only past draws reach the predictor. For any fixed predictor coins and any event determined by those draws, replacing the next voter by an independent uniform voter preserves both the event and the prediction. This yields the conditional loss identity in Lemma~5. Conditioning on the entire sample would generally invalidate the identity.
+
+\newpage
+\section{Scope of the Formal Proofs}\label{app:lean}
+
+We use Lean~4.36.0 and the \texttt{Voting} namespace. In \texttt{Defs.lean}, each ballot lists a utility maximizer among remaining candidates at each rank. The function \texttt{moment} averages $W(S)^p$ over the lottery. The function \texttt{observed} also averages over uniform samples. Rules see only sampled identities and ballots. Bounds use cross-multiplication against any benchmark committee.
+
+\paragraph{All committee sizes at the first moment.}
+Write $F=\max\{\min\{m/k,\sqrt m\},m/(kt)\}$. The theorem \texttt{first} gives $F/8\le\D_1\le16F$ for all admissible $m,k,t$. The upper proof uses finite minimax directly for the census.
+
+\paragraph{The logarithm at the second moment.}
+For $k=1$, $m\ge2^{54}$ and every $1\le t\le m$, \texttt{logLowerAll} proves
+\[
+ \D_2\ge (m\lfloor\log_2 m\rfloor)^{2/3}/2975.
+\]
+The proof uses independent choices within cells and a name with small selection probability. The bound in \texttt{logLowerInterval} is $dM/17$ for $M=d\,2^{4d}$ and $d^2 2^{6d}\le m\le d^2 2^{7d}$. For the largest $d$ with $d^2 2^{6d}\le m$, we have $d\ge8$, $m\le256d^2 2^{6d}\le d^2 2^{7d}$ and $\lfloor\log_2 m\rfloor\le9d$. The electorate size differs from that in Lemma~6.
+
+\paragraph{One ballot at any positive budget.}
+For $k=1$, $t=m$ and real $p\ge1$, \texttt{oneBallotMoment} proves the inequality in Section~4.2 before division by $V^p$. Balancing the two terms gives \texttt{oneBallotUpper}. A uniform voter drawn from a uniform sample is uniform in the population. Thus \texttt{harmonicSampleUpper} gives, for every $s\ge1$,
+\[
+  \D_{p,s}\le 2(mH_m)^{p/(p+1)}.
+\]
+Conversely, a census can simulate any sample rule. Thus \texttt{lower\_sample} transfers census lower bounds to sampling. Write $Z=(m\lfloor\log_2m\rfloor)^{2/3}$. Using $H_m\le2\lfloor\log_2m\rfloor$, \texttt{fullRankSecond} combines the two proofs for $k=1$, $t=m\ge2^{54}$ and $s\ge1$ to give
+\[
+ Z/2975\le\D_{2,s}\le4Z .
+\]
+
+\paragraph{Steps in the general proofs.}
+For any subset of voters and assignment to representatives, \texttt{assigned\_sum} identifies the total assigned welfare and \texttt{assigned\_moment} proves the bound in (5) using inclusion probabilities. The theorem \texttt{sampleReplay} proves that a simulation law exists, and \texttt{freshLoss} proves the loss identity for predictions using only past draws. For the product law of unsampled voters, \texttt{conditionalMoment} proves
+\[
+ \E[X^p\mid j,\text{pools, data},S]\le (pv)^p e^{e-1}.
+\]
+This assumes independent rows with a common law. The justification for that law, the posterior bounds, the online weight analysis and the full rate theorems rely on the paper's proofs. See \texttt{Voting.lean} for the statements and axiom checks.
+\end{document}

@@ -1,0 +1,493 @@
+\documentclass{article}
+\input{preamble}
+\title{Learning a Committee from Partial Rankings}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How many voters must rank how many candidates to select a committee with high social welfare? We study randomized rules that select $k$ of $m$ candidates from top-$t$ ballots. Each voter has unit-sum utilities and values her favorite committee member. With all voters observed, the optimal worst-case ratio of maximum to expected welfare is of order $\min\{m/k,\max\{\sqrt m,m/(kt)\}\}$. As $m/k^2$ grows, matching the distortion rate of a census with complete rankings requires both $\Omega(k\sqrt m)$ sampled voters and $\Omega(\sqrt m/k)$ names per ballot. These thresholds are jointly sufficient. We also characterize distortion for raw welfare moments, uniformly over bounded real orders $p\ge1$ and all sample sizes. For a single winner with complete rankings, the census rate is $\sqrt m$ for the mean and $(m\log m)^{p/(p+1)}$ for fixed $p>1$. We prove the logarithm is necessary by hiding comparably valuable candidates at different ranks in one profile. The mean requires order $\sqrt m$ random ballots to match its census rate. For fixed $p>1$, the known harmonic rule matches the corresponding rate with one ballot.
+\end{abstract}
+
+\section{Introduction}
+
+Consider an election for $k$ seats among $m$ candidates. Each voter values the committee according to her favorite member. For example, a platform chooses $k$ items to display, and each user consumes one of them. Suppose we can ask a random sample of voters to rank their $t$ favorite candidates. Can we compensate for shorter ballots by asking more voters? Even a census leaves one difficulty. A ranking reveals the order of a voter's preferences but tells us nothing about the utility gap between successive candidates.
+
+Utilitarian distortion measures the welfare cost of this missing information relative to a decision maker who knows every utility~\cite{boutilier2015,anshelevich2021}. For committees, Borodin et al.~\shortcite{borodin2022} gave upper and lower bounds that can differ by a factor of $k$ even when every voter responds. They also asked how distortion changes when only a random sample of voters responds. The difficulty is that the benchmark can draw its welfare from $k$ different groups, each represented by an option that appears on very few lists.\footnote{OpenAI Codex assisted with problem selection and literature searches. We mark AI-assisted results, proofs and figures with a dagger (\(\dagger\)) in headings and captions. See Use of AI.}
+
+For expected welfare, sample size and ballot length impose separate constraints. As $m/k^2$ grows, order $k\sqrt m$ random ballots of length $\sqrt m/k$ suffice to match the distortion rate of a census with complete rankings. Both thresholds are necessary up to constant factors. Even complete rankings cannot compensate for too few voters, nor can a census compensate for lists that are too short. The ballot length bound follows from a sharper analysis of the existing rule. If a voter's optimal representative is missing, any seat that hits her list secures at least that representative's utility. For listed representatives, we learn a lottery from the sample.
+
+For the higher welfare moments studied by Borodin et al.~\shortcite{borodin2022}, even one ballot can suffice. With one winner and complete rankings, one random ballot implements their harmonic rule. We prove that even a census cannot improve its distortion order $(m\log m)^{p/(p+1)}$ for fixed $p>1$. We quantify how this logarithmic factor emerges as $p$ increases from one and characterize the joint dependence on sample size, ballot length and committee size. A central obstacle is that a recurring name may be a valuable representative or simply a frequent choice of indifferent voters.
+
+\section{Model and Results\assisted}\label{sec:results}
+There are $m$ candidates and $n$ voters, with $m,n\ge1$. We write $[m]=\{1,\dots,m\}$. Voter $i$ has utilities $u_i(a)\ge0$ with $\sum_{a\in[m]}u_i(a)=1$. Her ballot lists the first $t$ names of a weakly decreasing utility order with ties broken arbitrarily. Both $k$ and $t$ lie in $[m]$. A selected candidate can represent arbitrarily many voters. Each voter contributes only the utility of her best representative. For a committee $S$ of size $k$, define
+\[
+ W(S)=\sum_{i=1}^n\max_{a\in S}u_i(a),\qquad
+ V=\max_{\abs{Y}=k} W(Y).
+\]
+A rule knows $n,m,k,t$ and an integer budget $s\ge1$. It observes the ballots and identities of a uniform subset of $\min\{s,n\}$ voters sampled without replacement. It may depend on the target order $p$ and outputs a random $k$-set $S$. We use $s=\infty$ for access to all ballots. The minimax distortion for real $p\ge1$ is
+\begin{equation}\label{eq:objective}
+ \D_{p,s}=\inf_f\ \sup_{n,u,\sigma}
+ \frac{V^p}{\E[W(S)^p]},\qquad \D_p=\D_{p,\infty}.
+\end{equation}
+The supremum ranges over positive finite electorate sizes, utilities and compatible ballots $\sigma$. The expectation includes the sample and the rule. Welfare includes \emph{all} voters. A zero denominator gives infinite distortion. Strict utilities have the same supremum for each rule by mixing each voter's utilities with an arbitrarily small amount of a strictly decreasing probability vector in a compatible order.
+
+\paragraph{Interpreting the loss.}
+For $p=1$ the goal is expected welfare. For $p>1$ the criterion rewards occasional high welfare. With one voter, utilities $(q,1-q,0)$ and $q\ge 1/2$, choosing the best item with probability $\alpha=(1-q)/q$ and the last otherwise has the same mean as always choosing the second. Their normalized moments are $\alpha$ and $\alpha^p$, respectively. Thus a guarantee in \eqref{eq:objective} for $p>1$ need not give concentration around the optimum.
+
+\paragraph{Notation.}
+Write $x=m/k^2$. A subscript on $\asymp$ or $\lesssim$ specifies the allowed dependence of multiplicative constants. For $x>1$ define
+\begin{align*}
+ a&=p/(p+1), & h&=1+(p-1)\log x,\\
+ A&=(xh)^a, & B&=\min\{x,(x/t)^p\}.
+\end{align*}
+Here and below $\log$ is natural. The terms $A$ and $B$ measure the cost of unknown intensities and of an unreported representative, respectively.
+
+\begin{theorem}[All voters]\label{thm:full}
+For any finite $P\ge1$, uniformly in $1\le p\le P$ and all $m,k,t$,
+\[
+ \D_p\asymP
+ \begin{cases}
+ (m/k)^p,& x\le1,\\
+ k^p\max\{A,B\},& x>1.
+ \end{cases}
+\]
+In particular, with absolute constants,
+\begin{equation}\label{eq:first}
+ \D_1\asymp\min\left\{\frac mk,
+ \max\left\{\sqrt m,\frac{m}{kt}\right\}\right\}.
+\end{equation}
+\end{theorem}
+
+The uniformity matters even for $k=1$ and $t=m$. Relative to the power $m^a$, the extra factor is bounded for $p-1=O(1/\log m)$ and grows without bound whenever $(p-1)\log m\to\infty$ with bounded $p$.
+\paragraph{Two costs of sampling.}
+Write $L_0=k\sqrt m$ and define, for $x>1$,
+\begin{equation}\label{eq:factor}
+ y=\max\{1,\min\{\sqrt x,L_0/s\}\},\qquad
+ g=h+\log y+k/s .
+\end{equation}
+Use $1/\infty=0$. The term $k/s$ measures the scarcity of ballots from distinct groups. The term $\log y$ measures how many different rank scales can still conceal the identity of a valuable group.
+
+\begin{theorem}[Sampled voters]\label{thm:sample}
+Uniformly for $1\le p\le P$ and all $s\ge1$, the rate for $x\le1$ is unchanged. For $x>1$,
+\begin{equation}\label{eq:sample}
+ \frac{\D_{p,s}}{k^p}\asymP
+ \min\{x,\max\{(xg)^a,(x/t)^p\}\}.
+\end{equation}
+\end{theorem}
+
+Setting $s=\infty$ recovers Theorem~\ref{thm:full} since $A/x=(h^p/x)^{1/(p+1)}=O_P(1)$. Both theorems hold even when we fix any $n\ge m^2$ before optimizing over rules (Supplement~B).
+
+For fixed $p>1$, $h\asymp_p H=1+\log x$, so $g\asymp_p H+k/s$. For $p=1$, the $\log y$ term can dominate both others. With $k=1$ and $t=m$, for instance, a single voter achieves the census rate for every fixed $p>1$, but costs a factor of order $\sqrt{1+\log m}$ at the mean.
+
+\begin{corollary}[Information requirements]\label{cor:cost}
+Let $x\to\infty$. For fixed $p$, the optimal rate matches that of a census with complete rankings if and only if $t=\Omega_p(t_*)$ and $s=\Omega_p(s_*)$, where
+\[
+\begin{array}{c|cc}
+ &t_*&s_*\\ \hline
+ p=1 &\sqrt x& k\sqrt m\\[2pt]
+ p>1 &(x^p/H)^{1/(p+1)}&\max\{1,k/H\}.
+\end{array}
+\]
+\end{corollary}
+
+Indeed $A=o(x)$ for fixed $p$, so the two requirements are $(x/t)^p=O_p(A)$ and $g=O_p(h)$. At the mean the latter forces $y=O(1)$, hence $s=\Omega(L_0)$. For fixed $p>1$, the latter is equivalent to $k/s=O_p(H)$. Figure~\ref{fig:budget} shows the consequence for a fixed total number of reported names.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.40cm,y=.72cm,line width=.5pt,font=\footnotesize]
+\fill[lake!10] (0,0) rectangle (2.35,2.4);
+\fill[rust!9] (-2.35,2.4) -- (0,2.4) -- (0,0) -- (-.9,-2.7) -- (-2.35,-2.7) -- cycle;
+\fill[ink!7] (0,0) -- (2.35,0) -- (2.35,-2.7) -- (-.9,-2.7) -- cycle;
+\draw[ink,thick] (0,2.4) -- (0,0) -- (2.35,0) (0,0) -- (-.9,-2.7);
+\draw[ink!65] (-2.35,2.4) rectangle (2.35,-2.7);
+\draw[densely dashed,black] (-2.35,2.35) -- (2.35,-2.35);
+\node[align=center,text=rust] at (-1.37,-.64) {Ballot depth\\$(t_*/t)^2$};
+\node[align=center,text=lake] at (1.15,1.2) {Census\\rate};
+\node[align=center,text=ink] at (.50,-1.90) {Sample size\\$(s_*/s)^{2/3}$};
+\foreach \i/\labelx in {-2/{1/4},-1/{1/2},0/1,1/2,2/4}{
+\draw (\i,-2.7) -- ++(0,-.11) node[below] {$\labelx$};
+\draw (-2.35,\i) -- ++(-.06,0) node[left] {$\labelx$};}
+\foreach \i in {-1,0,1}{\fill[black] (\i,{-\i}) circle[radius=1.65pt];}
+\node[above right,inner sep=2pt] at (-1,1) {$L$};
+\node[above right,inner sep=2pt] at (0,0) {$O$};
+\node[above right,inner sep=2pt] at (1,-1) {$R$};
+\node at (0,-3.85) {Relative ballot depth $t/t_*$};
+\node[rotate=90] at (-3.20,-.15) {Relative sample size $s/s_*$};
+\end{tikzpicture}
+\caption{\assisted\,Binding constraints at a fixed budget for $p=2$. For large $x$ and $k/H$, set $t_*=(x^2/H)^{1/3}$ and $s_*=k/H$. The regions show which term dominates the rate proxy $\max\{1,(t_*/t)^2,(s_*/s)^{2/3}\}$, equivalent up to constants to \eqref{eq:sample} divided by the census rate in the plotted range. The dashed line fixes $st=s_*t_*$. At $L,O,R$ the proxy equals $4,1,2^{2/3}$, respectively. The theorem does not order the actual distortions at these three points.}
+\label{fig:budget}
+\end{figure}
+
+\section{Related Work}\label{sec:related}
+
+\paragraph{Partial rankings and committees.}
+Caragiannis et al.~\shortcite{caragiannis2017} established an $\Omega(\min\{\sqrt m,m/k\})$ lower bound for randomized subset selection with complete rankings and best-member utility. For top-$t$ rankings, Borodin et al.~\shortcite[Theorem~4 and Proposition~2]{borodin2022} bounded the first moment from above by order
+\[
+ \min\{m/k,\max\{\sqrt m,m/t\}\}
+\]
+and from below by \eqref{eq:first}. Their rule attains this lower bound by our analysis, improving the guarantee from $m^{3/4}$ to $m^{1/2}$ in order when $k=t=m^{1/4}$. For $k=1,t=m$ and fixed integer $p>1$, their Theorems~1 and~2 give upper and lower rates $(m\log m)^a$ and $m^a$. We prove that the upper rate is sharp. For committees, their Theorem~5 already gives the cap $mk^{p-2}$. Writing $H_t=\sum_{r=1}^t1/r$, we replace $(mk^{p-1}H_t)^a$ and $(m/t)^p$ in that bound by $(mk^{p-1}h)^a$ and $(m/(kt))^p$ for $x>1$, with matching lower bounds.
+
+\paragraph{Stability and rank weights.}
+Harmonic sampling weights rank $r$ by $1/r$~\cite{boutilier2015,ebadian2023}. A truncated variant serves both metric and utilitarian goals~\cite{gkatzelis2023}. Stable committee lotteries~\cite{cheng2019} underlie the $O(\sqrt m)$ single-winner result of Ebadian et al.~\shortcite{ebadian2022}. We use the exchangeability argument of Jiang et al.~\shortcite{jiang2020} and Ebadian et al.~\shortcite{ebadian2022} to control the growth of online weights. The truthful single-winner lower bound of Bhaskar et al.~\shortcite[Theorem~7]{bhaskar2018} constrains the total probability assigned to ranks. We derive a related constraint from the posterior given all sampled ballots, without imposing truthfulness.
+
+\paragraph{What is observed and what is averaged.}
+Other inputs include utility buckets~\cite{mandal2019}, threshold approvals~\cite{latifian2026} and cardinal queries~\cite{amanatidis2026}. We observe only ordered names and optimize over compatible utilities in the worst case. Other work considers distributional models~\cite{gonczarowski2023} or individual profiles~\cite{ebadian2024}. Kehne~\shortcite{kehne2026} studies additive error in voter coverage from sampled approval ballots. We seek a multiplicative guarantee for welfare moments. In metric sampling~\cite{gross2017,fain2020}, large costs hurt a cost moment. Here large welfare helps in \eqref{eq:objective}, reducing the required sample size.
+
+\section{Upper Bounds\assisted}\label{sec:upper}
+
+We give three ways of spending the $k$ seats. They cover unlisted representatives, representatives near the top of the ballot, and representatives farther down the ballot. The rule mixes the relevant procedures with equal probabilities. The analysis partitions the voters using information available only to the analyst.
+
+\subsection{Uniform Selection and Welfare Accounting}
+
+Fix an optimal $Y$. Assign each voter to the highest-ranked member of $Y$ in a true order extending her ballot. For a subset of voters, let $z_c$ be the sum of assigned utilities for representative $c\in Y$ and let $F=\sum_{c\in Y}z_c$. For every lottery with inclusion probabilities $q_c$,
+\begin{equation}\label{eq:assign}
+ \E W(S)^p\ \ge\ \E\Big(\sum_{c\in S\cap Y} z_c\Big)^p
+ \ \ge\ \sum_{c\in Y}q_c z_c^p .
+\end{equation}
+The first inequality uses disjoint voter groups. The second uses $p\ge1$. If $V$ splits into a constant number $b$ of contributions $F_i$, bounds for the separate procedures combine by $V^p\le b^{p-1}\sum_i F_i^p$.
+
+Let $U$ be a uniform $k$-set. A uniformly chosen member of $U$ is uniform on $[m]$. Using the assigned utilities of all voters as well gives
+\begin{align}
+ \E W(U)&\ge\max\{n/m,kV/m\},\label{eq:floor}\\
+ \E W(U)^p&\ge (k^{2-p}/m)V^p.\label{eq:cap}
+\end{align}
+For \eqref{eq:cap}, apply \eqref{eq:assign} with $q_c=k/m$ and $\sum_c z_c^p\ge V^p/k^{p-1}$. Jensen's inequality and \eqref{eq:floor} settle the upper bound for $x\le1$. Henceforth $x>1$ and \eqref{eq:cap} caps distortion at $k^px$ up to the mixing probability.
+
+Let $G$ be the contribution of voters whose representative is unlisted. Hitting any of their first $t$ names suffices to earn their assigned utility. The hit probability is at least $1-(1-t/m)^k\ge(1-e^{-1})\min\{1,kt/m\}$. Jensen's inequality and \eqref{eq:cap} give
+\begin{equation}\label{eq:tail}
+ G^p\lessP\max\{1,k^p B\}\,\E W(U)^p.
+\end{equation}
+This is where the committee size reduces the loss from truncation.
+
+\paragraph{A short proof for a census at the mean.}
+The uniform branch alone settles $x\le1$. For $x>1$, consider the rule of Borodin et al.~\shortcite[Section~4.1]{borodin2022}. With probability $1/2$ use $U$. Otherwise arbitrarily complete the lists, draw an auxiliary committee $T$ of size $L=\lceil k\sqrt m\rceil$ from a stable lottery, and select a uniform $k$-subset $S$ of $T$. Stability implies that at most $nk/L$ voters in expectation prefer their best member of $Y$ to every member of $T$~\cite{cheng2019}. For each voter with a \emph{listed} representative in $Y$, any name ranked above it in the completion has at least its utility. Consequently
+\[
+ V-G\le \E W(T)+nk/L
+ \le \frac Lk \E W(S)+\frac{mk}L \E W(U).
+\]
+The last step uses \eqref{eq:floor} and the probability $k/L$ of keeping a favorite. Both coefficients are $O(\sqrt m)$. Charging $G$ to the uniform branch via \eqref{eq:tail} proves the upper bound in \eqref{eq:first}. The challenge with a sample is to obtain this coverage without access to the completed population profile.
+
+\subsection{Using Several Seats on One Ballot}
+
+For one winner and full rankings, the rule of Borodin et al.~\shortcite[Theorem~1]{borodin2022} mixes a uniform candidate with a harmonic draw, each with probability $1/2$. The latter draws one uniform voter and selects rank $r$ with probability $1/(rH_m)$~\cite{ebadian2023}. Let $v=V/n$. Since utility at rank $r$ is at most $1/r$, the harmonic draw hits an optimal candidate with probability at least $v/H_m$. The uniform draw has mean welfare $n/m$. Hence by Jensen,
+\[
+ \E[(W(S)/V)^p]\ge\tfrac12\big[v/H_m+(mv)^{-p}\big].
+\]
+Balancing the terms gives distortion at most $2(mH_m)^a$. The logarithmic lower bound in Section~\ref{sec:scales} makes this one-ballot guarantee optimal in order for fixed $p>1$.
+
+For committees, we allocate seats across sampled ballots, even when there are fewer ballots than seats. Fix $1\le R\le t$. For each voter $i$ let $c_i$ be her assigned representative and $r_i(c)$ the true rank of $c$. Restrict the sums in \eqref{eq:assign} to voters with $r_i(c_i)\le R$, so $F=\sum_{i:\,r_i(c_i)\le R}u_i(c_i)$. Define
+\[
+ v_c=\frac1n\sum_{i:\,r_i(c)\le R}\frac1{r_i(c)},\qquad
+ \lambda=\min\{s,k/H_R\}.
+\]
+Unit-sum utilities give $u_i(c)\le1/r_i(c)$ and $z_c\le n v_c$. The rule need not estimate $v_c$.
+
+\begin{lemma}[Allocating seats]\label{lem:seats}
+A lottery $S_R$ using at most $s$ sampled ballots satisfies
+\[
+ F^p\lessP (mk^p/\lambda)^a
+ \big(\E W(S_R)^p+\E W(U)^p\big).
+\]
+\end{lemma}
+\begin{proof}
+Take $\ell=\min\{s,k\}$ independent uniform voter draws with replacement. We can simulate these from our sample. Generate $\ell$ independent labels from $[n]$ and map distinct labels, in order of first appearance, to a random ordering of the sample. Reuse that map for repetitions. Conditional on the equality pattern of the draws, both procedures use a uniform ordered tuple of distinct voters.
+
+Give each draw $b=\lfloor k/\ell\rfloor$ seats. Independently across draws, select names with marginals
+\[
+ w_r=\frac{\min\{1,b/H_R\}}{r},\qquad r\in[R].
+\]
+Concatenate half-open intervals of lengths $w_r$. Select the intervals containing a point of $Z+\mathbb Z$ for a uniform $Z\in[0,1)$. Each interval has length at most one and the total length is at most $b$. Take the union across draws and fill unused seats arbitrarily. Since $\ell b\ge k/2$, inclusion probabilities satisfy
+\begin{align*}
+ q_c&\ge 1-(1-\min\{1,b/H_R\}v_c)^\ell\\
+ &\gtrsim \min\{1,\lambda v_c\}.
+\end{align*}
+
+Those $c$ with $\lambda v_c\ge1$ contribute at most a constant times $\E W(S_R)$ in total. For the remaining representatives let the total be $F'$. By \eqref{eq:assign},
+\[
+ \E W(S_R)^p
+ \gtrsim\frac{\lambda}{n}\sum_{c:\lambda v_c<1}z_c^{p+1}
+ \ge\frac{\lambda(F')^{p+1}}{n k^p},
+\]
+where the sum is over $Y$. If $F'>0$, put $z=mF'/n$. Comparing this bound with \eqref{eq:floor} and using Jensen gives
+\[
+ \frac{(F')^p}{\E W(S_R)^p+\E W(U)^p}
+ \lesssim\min\{z^p,mk^p/(\lambda z)\}.
+\]
+The minimum is at most $(mk^p/\lambda)^a$ by balancing the two terms. Combining both groups proves the lemma.
+\end{proof}
+
+\subsection{Learning a Lottery from Fresh Ballots}\label{sec:online}
+
+For fixed $p>1$, we can take $R=\min\{t,\lceil x\rceil\}$ in Lemma~\ref{lem:seats}. Then $H_R=O_p(h)$, and if $R<t$ a uniform committee hits the first $R$ names with probability $\gtrsim1/k$. These two procedures suffice. As $p$ approaches one, $H_R$ can greatly exceed $h$. To stop harmonic sampling earlier, we predict a larger committee before each fresh ballot and raise the weights of missed names. A miss at rank $r$ costs at most $1/r$.
+
+\begin{lemma}[Learning to cover later ranks]\label{lem:stable}
+Fix $k\le L\le m$ with $L\ge2$. Put $N=\min\{s,L\}$. Suppose $1\le R<t$. Let $F_{\rm mid}$ be the welfare contribution from voters whose assigned representative is at ranks $R+1,\dots,t$. A lottery $S_L$ using $N$ independent voter draws satisfies
+\begin{equation}\label{eq:mid}
+ F_{\rm mid}\le\frac Lk\,\E W(S_L)+O\left(\frac{nk}{N\sqrt R}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Simulate $N$ draws as in Lemma~\ref{lem:seats} (see also Supplement~B). Even when padding, the predictor uses only past draws and its own independent coins. Start with $w_c=0$. In each round, put $D=\sum_c w_c$ and proceed as follows.
+\begin{enumerate}
+\item Include every candidate with $w_c>2D/L$. If $D>0$, also draw $\lfloor L/2\rfloor$ times independently from $w/D$. Take the union and pad arbitrarily to an $L$-set $T$.
+\item Draw a fresh uniform ballot. For each name $c$ at rank $r>R$ on it, if no member of $T$ occurs at or before $r$, update
+\[
+ w_c\ \leftarrow\ 2w_c+1/r^2 .
+\]
+\end{enumerate}
+Choose a uniform round and return a uniform $k$-subset of its $T$. The first step fits because fewer than $L/2$ names can exceed the stated threshold.
+
+\emph{Total weight.} Conditional on the past and a fresh ballot, the expected sum of old weights updated is at most $2D/L$. Indeed, an additional draw from $w/D$ would have to beat all $\lfloor L/2\rfloor$ draws in step 1. The chance of a unique best draw in that last position is at most $1/(\lfloor L/2\rfloor+1)$ by exchangeability, as in Ebadian et al.~\shortcite{ebadian2022}. The claim is immediate when $D=0$. Injections sum to at most $\sum_{r>R}r^{-2}\le1$. Iterating gives final total $D_f$ with
+\[
+ \E D_f\le N(1+2/L)^N\le e^2 L.
+\]
+
+\emph{Loss for one name.} A name that gets updated had weight at most $2D/L$. Its final weight therefore satisfies $w_c^{\rm fin}\le4D_f/L+1$, by considering its last update. Let $J_j$ count its updates in ranks $(2^j R,2^{j+1}R]$ over all rounds, $j\ge0$. Each doubles the weight and adds at least $4^{-j-1}R^{-2}$. Thus
+\[
+  2^{J_j}-1\le 4^{j+1}R^2 w_c^{\rm fin}
+\]
+and Jensen gives $\E J_j=O(j+1+\log R)$. The expected cumulative loss charged to this name is at most
+\[
+ \sum_{j\ge0}\frac{\E J_j}{2^j R}
+ \lesssim\frac{1+\log R}{R}\lesssim\frac{1}{\sqrt R} .
+\]
+
+\emph{From samples to welfare.} Let $I_c$ be voters counted in $F_{\rm mid}$ assigned to $c$. For a voter $i$, write $\ell_c(i,T)$ for $u_i(c)$ if $i\in I_c$ and $c$ beats all of $T$ on her ballot, and zero otherwise. Given the history and the predicted set $T_j$ in round $j$, the fresh voter $i_j$ is uniform. Hence
+\[
+ \E[\ell_c(i_j,T_j)\mid T_j,\text{history}]
+ =\frac1n\sum_i \ell_c(i,T_j).
+\]
+A positive loss entails an update and is at most the reciprocal rank. For a uniform round, summing the preceding identity gives expected population loss $O(n/(N\sqrt R))$ per $c$. Sum over $Y$ and use that a favorite in $T_j$ survives with probability $k/L$.
+\end{proof}
+
+\subsubsection{Choosing the Cutoff}
+Let $L' = k^2 x^a$. Choose
+\begin{align*}
+ L&=\lceil k^2 x^{1/(p+1)}\rceil,\qquad N=\min\{s,L\},\\
+ R&=\min\{t,\lceil x\rceil,\lceil (L'/N)^2\rceil\}.
+\end{align*}
+Then $k\le L\le m$ and $L\ge2$. With $\rho=(p-1)/(p+1)$,
+\[
+ L'/N\le x^\rho\max\{1,L_0/s\}.
+\]
+Since $\log\min\{x,\max\{1,L_0/s\}\}\le2\log y$, we have $H_R\lesssim h+\log y$. Lemma~\ref{lem:seats} thus costs $O_P(k^p(xg)^a)$.
+
+If $R<t$ and $R=\lceil x\rceil$, the uniform committee hits the first $R$ positions with probability $\gtrsim 1/k$, sufficient by Jensen. In the remaining case with $R<t$, $N\sqrt R\ge L'$. Combining \eqref{eq:mid} and \eqref{eq:floor} gives coefficients
+\[
+ \frac Lk\lesssim kx^{1/(p+1)},\qquad
+ \frac{mk}{N\sqrt R}\le\frac{mk}{L'}=kx^{1/(p+1)}.
+\]
+Raising to power $p$ and applying Jensen costs $O_P(k^p x^a)$. Together with \eqref{eq:cap} and \eqref{eq:tail} this gives both upper bounds. Each branch uses at most $s$ draws, and only the selected branch needs to run. The construction takes polynomially many elementary operations given the integer cutoffs.
+
+\section{Lower Bounds for a Census\assisted}\label{sec:scales}
+
+A fixed ranking profile can support several incompatible explanations of which names carry high utility. We construct such a profile using disjoint blocks of candidates. Later blocks occupy more positions on each ballot. A name in a block of width $r$ appears in its designated positions on a fraction $r/M$ of the ballots and can earn $1/(2r-1)$ on each appearance. Its potential welfare per voter stays between $1/(2M)$ and $1/M$. Here $M$ is the number of candidates in each block.
+
+We use a counting fact repeatedly. If $J$ is hypergeometric with mean $\mu$, then uniformly for $1\le p\le P$,
+\begin{equation}\label{eq:hyp}
+ \E J^p\lessP\mu+\mu^p .
+\end{equation}
+For integer $b=\lceil P\rceil$, factorial moments of order $i$ are at most $\mu^i$ by sampling without replacement. Expanding $J^b$ in falling factorials proves the estimate for $b$. Use $J^p\le J^b$ for $\mu\le1$ and power means for $\mu>1$.
+
+\paragraph{Large committees.}
+We use the top-name construction of Borodin et al.~\shortcite[Theorem~7]{borodin2022}. Take one voter for each cyclic shift of a fixed order. Hide a uniform $k$-set $Y$. Voters whose top name lies in $Y$ give it utility one. Others use uniform utilities. For each fixed $S$,
+\[
+ V/n\ge k/m,\qquad W(S)/n\le (1+|S\cap Y|)/m.
+\]
+The overlap has mean $1/x$. For $x\le1$, \eqref{eq:hyp} gives $\E_Y(W(S)/V)^p\lessP(k/m)^p$. The entire profile is independent of $Y$, so we may average over the rule's output and fix a hard $Y$. The argument also covers $1<x\le C_P$ for any fixed $C_P$ by adjusting constants. We can work with sufficiently large $x$ throughout the lower bounds.
+
+\subsection{A Profile with Many Plausible Optima}
+
+\begin{lemma}[Hidden block]\label{lem:block}
+Let $M\ge2$ be a power of two and $d\ge1$ an integer with $dM\le m$, $M\ge k^2$, $2^d-1\le M$ and $k2^{d-1}\le M$. There is a fixed profile of $M^2$ complete rankings and a distribution of compatible utilities such that for every $k$-set $S$,
+\begin{align}
+ \E\left(\frac{W(S)}{V}\right)^p
+ &\lessP \left(\frac{M}{mk}\right)^p+
+ \left(\frac{k2^{d-1}}{M}\right)^p
+ +\frac{k^{2-p}}{dM}.\label{eq:block}
+\end{align}
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.79cm,y=.60cm,line width=.5pt,font=\footnotesize]
+\foreach \row/\slots/\col/\txt in {3/1/ink/1,2/2/lake/2,1/4/rust/4}{
+\node[anchor=east] at (-.15,\row) {$r=\txt$};
+\foreach \q in {1,...,\slots}{
+\pgfmathsetmacro{\leftedge}{6*(\q-1)/\slots}
+\pgfmathsetmacro{\rightedge}{6*\q/\slots}
+\draw[\col,fill=\col!6] (\leftedge,\row-.36) rectangle (\rightedge,\row+.36);}
+\foreach \q in {0,...,7}{
+\fill[\col!42] ({.375+.75*\q},\row) circle[radius=1.6pt];}}
+\foreach \xx/\yy/\col in {1.125/3/ink,1.875/2/lake,4.875/2/lake,.375/1/rust,2.625/1/rust,4.125/1/rust,5.625/1/rust}
+\fill[\col] (\xx,\yy) circle[radius=3pt];
+\node[anchor=west] at (6.14,3) {$1/8$};
+\node[anchor=west] at (6.14,2) {$2/8$};
+\node[anchor=west] at (6.14,1) {$4/8$};
+\node[anchor=west] at (6.03,3.96) {Pr.};
+\node at (3,3.96) {One name per cell};
+\foreach \i/\col in {0/ink,1/lake,2/lake,3/rust,4/rust,5/rust,6/rust}{
+\draw[fill=\col!10,draw=\col] ({.2+.8*\i},-.85) rectangle ++(.8,.81);
+\node[text=\col] at ({.6+.8*\i},-.45) {\pgfmathtruncatemacro{\pos}{\i+1}\pos};}
+\node[anchor=east] at (0,-.45) {Rank};
+\draw[decorate,decoration={brace,mirror,amplitude=3pt},lake,thick] (.2,-1) -- (2.6,-1);
+\node[text=lake,anchor=west] at (-.3,-1.82) {Valued prefix if block 2 is hit};
+\end{tikzpicture}
+\caption{\assisted\,The first seven ranks for $M=8$ and $d=3$. Dark dots show one voter's choices. Each name in block $j$ appears in its designated segment on a fraction $r_j/M$ of ballots. If block 2 is active and a hidden name occupies rank 2 or 3, the voter assigns utility $1/3$ to each of the first three names. A different active block can change the valued prefix of this same ballot.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{proof}
+Partition $dM$ candidates into blocks $C_j$ of size $M$. Split block $j$ into $r_j=2^{j-1}$ equal cells. Each voter lists one name per cell in block order, followed by every unused name in a fixed order (Figure~\ref{fig:blocks}). Make the cell choices pairwise independent and uniform across voters. For an explicit realization, index voters by $(b,c)\in\mathbb F_M^2$ and assign distinct field elements $\gamma$ to the $2^d-1$ cells. In a cell of size $M/r_j$, map $b+\gamma c$ to a name by an equal-fiber map. Two distinct linear forms give an invertible map on $\mathbb F_M^2$. Thus every pair has the required frequencies.
+
+Choose $j$ uniformly and then $Y$ uniformly among $k$-subsets of $C_j$. Put $r=r_j$. A voter who lists any member of $Y$ in the $j$th segment divides one unit equally over the prefix ending with that segment, of length $2r-1$. Other voters use uniform utilities. This assignment preserves every reported order.
+
+Each name in $Y$ occurs in the segment with frequency $r/M$. Two distinct names in the prefix through block $j$ occur together with frequency at most $(r/M)^2$, including zero for two in the same cell. By the first two inclusion-exclusion terms and $kr/M\le1$, the fraction of voters hitting $Y$ is at least $kr/(2M)$. Thus $V/n\ge k/(4M)$.
+
+Fix $S$ and write $J=|S\cap Y|$. For a voter hitting $Y$ to benefit from $S$, either a common name witnesses both hits or two distinct names do. A union bound and division by $2r-1\ge r$ give
+\begin{align}
+ W(S)/n&\le 1/m+J/M+k^2r/M^2,\nonumber\\
+ W(S)/V&\le 4\left(\frac{M}{mk}+\frac Jk+\frac{kr}{M}\right).\label{eq:two}
+\end{align}
+Conditional on $j$, the mean of $J$ is $k|S\cap C_j|/M\le1$. By \eqref{eq:hyp} and disjointness,
+\[
+ \E J^p\lessP\frac{k}{dM}\sum_j |S\cap C_j|
+ \le\frac{k^2}{dM}.
+\]
+Plugging this into \eqref{eq:two} proves the lemma.
+\end{proof}
+
+\subsubsection{How Many Blocks Are Possible?}
+Balance the first and last terms of \eqref{eq:block}. Each additional block decreases the overlap term, but the longest prefix increases the two-name term. With $\rho=(p-1)/(p+1)$ choose
+\begin{align}
+ d&=\lfloor\log_2(1+x^{\rho/2})\rfloor,\nonumber\\
+ M&=\text{largest power of two at most }
+ k^2(x^p/h)^{1/(p+1)}.\label{eq:param}
+\end{align}
+By \eqref{eq:param}, $d\asymP h$ and $dM/m\lessP(h^p/x)^{1/(p+1)}=o(1)$ uniformly in $p$. Also $M/k^2\to\infty$ and $k2^d/M=o(1)$ uniformly (the exponent difference is $1/2$). To control the two-name term, observe that
+\[
+ \frac{mk^2\,2^{d-1}}{M^2}
+ \lesssim h^{2/(p+1)}x^{-\rho/2}\lessP 1 .
+\]
+Indeed the last expression is bounded by $(1+y)e^{-y/(2(P+1))}$ for $y=(p-1)\log x$. The first and last terms of \eqref{eq:block} are now both of order $1/(k^p A)$. Every rule sees the same profile, so averaging its output in the lemma and fixing one utility assignment proves $\D_p\gtrP k^p A$. At $p=1$ this construction uses just one block. At fixed $p>1$ it uses order $\log x$ blocks, even with at most $m^2$ voters.
+
+\subsection{An Unlisted Representative}\label{sec:hidden}
+
+If $kt>m/4$, then $k^p B\le4^p$ and distortion is at least one. Otherwise we extend the single hidden candidate in Borodin et al.~\shortcite[Theorem~6]{borodin2022} to $k$ separate groups. Split the candidates into pools of sizes $b=\lfloor m/2\rfloor$ and $m-b$. Use $k$ equal groups of voters, each reporting all cyclic shifts of the first pool truncated to $t$ names. Choose distinct hidden names $y_1,\dots,y_k$ uniformly from the second pool. Each voter in group $j$ splits one unit over her $t$ names and $y_j$. Thus $V=n/(t+1)$ and
+\[
+ W(S)/V\le kt/b+|S\cap\{y_1,\dots,y_k\}|/k.
+\]
+The overlap has mean at most $2/x$. By \eqref{eq:hyp}, the normalized moment is $O_P((kt/m)^p+k^{2-p}/m)$. Inverting gives $\D_p\gtrP k^p B$. Together with the hidden block construction, this proves Theorem~\ref{thm:full}.
+
+\section{Lower Bounds from a Sample\assisted}\label{sec:sample}
+
+A census can simulate sampling, so its lower bounds carry over. Two more constructions explain the terms $k/s$ and $\log y$ in \eqref{eq:factor}. Both allow the rule to see full rankings of the sampled voters.
+
+\subsection{Missing an Entire Group}
+
+Set $z=\min\{x^{1/p},(xk/s)^{1/(p+1)}\}$. If $z<1$ the census bound suffices. Otherwise choose $k$ distinct popular names uniformly. Each has a disjoint group of voters of rational population share $\beta\in[z/(2m),z/m]$ giving it utility one and ranking it first. This is feasible since $kz\le m$. All other voters have uniform utilities. Use a fixed public order for all remaining ranks. Choose $n\ge s$ clearing denominators and randomly permute the voters.
+
+Even reveal to the rule which sampled voters belong to a group. Their count $Z$ is hypergeometric with mean $sk\beta\le z^{-p}$. Conditional on the sample and rule coins, if $j$ distinct popular names were revealed, the remaining ones are uniform among $m-j$ names by symmetry. The number $Q'$ of these guessed by the rule has conditional mean at most $k^2/(m-j)\le 2/x\le 2z^{-p}$ for large $x$. It too is hypergeometric. Since $V/n\ge k\beta$,
+\[
+ \frac{W(S)}V\le\frac{2}{kz}+\frac{Z+Q'}k .
+\]
+Equation~\eqref{eq:hyp} now gives $\D_{p,s}\gtrP (kz)^p$, as required for the $k/s$ term.
+
+\subsection{Why Repeated Names Can Be Uninformative}
+
+For the logarithmic term, we need lists on which even a name that appears many times may be unimportant. Ordinary voters choose from small pools, creating repeated names. A second type of voter has one hidden name among many alternatives drawn from larger pools. Repetitions can reveal something about a row's type. The following construction controls the posterior probability even after all such repetitions have been observed.
+
+Assume $y$ exceeds a sufficiently large absolute constant, since otherwise the census lower bound suffices. Define
+\begin{align*}
+ Q&=\lfloor(\log_2 y)/8\rfloor,\qquad & b_j&=2^{j-1},\\
+ r_j&=2^j-1,& R&=r_Q,\\
+ d&=\lceil4sR^2\rceil,& M&=d+\lfloor m/(2Q)\rfloor,\\
+ \alpha&=k^{-1}(Q/x^p)^{1/(p+1)}.
+\end{align*}
+Band $j\in[Q]$ consists of ranks $r_{j-1}+1,\dots,r_j$. It has $k$ hidden names $Y_j$ and $M$ public names, including $d$ ordinary names. All bands use disjoint pools. Permute the $m$ labels once uniformly. The rule knows the distribution, including the pool sizes. It does not see the permuted pools.
+
+Conditional on the pools, generate each voter's row independently. With probability $p_0=1-R\alpha$ the row is ordinary. Fill each band with a uniform ordered sample of $b_j$ distinct ordinary names from that band. With probability $b_j\alpha$ the row has type $j$. Insert a uniform name from $Y_j$ in a uniform position of band $j$ and fill the remaining positions of \emph{every} band from its public names, uniformly without replacement within each band. Use independent draws across bands conditional on the planted slot. Complete each row by an independent uniform permutation of the unused names.
+
+Pick an active band $j$ uniformly, independently of the rows. Only voters of type $j$ value their prefix of length $r_j$, giving each name there utility $1/r_j$. Everyone else has uniform utilities. Thus the active band affects welfare while leaving the entire data distribution unchanged.
+
+These choices are feasible. Indeed $R\le y^{1/8}$, $s\le L_0/y$, $L_0/m=1/\sqrt x\le1/y$, and $k\alpha\le\sqrt{Q/x}$. Consequently
+\begin{equation}\label{eq:sizes}
+ \begin{gathered}
+ Q(M+k)\le m,\qquad p_0\ge1/2,\\
+ 2e\,d\alpha/k\le1,\qquad QRk\alpha=O(1).
+ \end{gathered}
+\end{equation}
+For example $d\le5 L_0 y^{-3/4}$ and $L_0\alpha/k\le\sqrt Q$.
+
+\begin{lemma}[Posterior bound]\label{lem:posterior}
+Conditional on the complete sampled rankings, any $z$ distinct names observed in the first $R$ positions have probability at most $(4e\alpha)^z$ of all being hidden.
+\end{lemma}
+\begin{proof}
+Partition the $sR$ positions into classes of equal names. Each class lies in a single band. Relabeling makes the observed labels a uniform injection given this partition. The suffixes contain no further information about hidden status given the labeled prefixes.
+
+Mark the classes that are hidden. A marked position determines the type and planted slot of its row. All rows without a mark are ordinary. Consider a marked class in band $j$ occurring $c$ times. Erase just its mark. This makes $c$ rows ordinary, forcing their other names into the smaller ordinary pools. There are at most $sR<d$ classes in any band, so the new assignment is feasible.
+
+Here is the likelihood comparison. In one band with $h'$ marked classes, $f$ public classes touching an ordinary row and $u$ remaining classes, the number of possible identity assignments is
+\[
+ (k)_{h'}(d)_f(M-f)_u ,
+\]
+where $(b)_i$ is a falling factorial. Forcing an unrestricted class costs at most $M/(d-sR)$ in the old-to-new likelihood ratio. The $c(R-1)$ other positions in the changed rows force at most that many new classes, since repeated names count only once. Each position contributes at most $d/(M-R)$ from its row probability. The released name costs at most $2k/d$ in identity counts, and its slot contributes $\alpha d/(p_0 k)$ per changed row. Thus the ratio is at most
+\[
+ \begin{aligned}
+ &\frac{2k}{d}\left[
+ \frac{\alpha d}{p_0 k}
+ \left(\frac d{d-sR}\frac M{M-R}\right)^{R-1}
+ \right]^c\\
+ &\hspace{1cm}\le\frac{2k}{d}\left(\frac{2e\alpha d}{k}\right)^c
+ \le4e\alpha .
+ \end{aligned}
+\]
+We used $sR/d,R/M\le1/(4R)$ and \eqref{eq:sizes}. Supplement~A gives the exact count including collisions between changed rows. The erasure map is injective for a fixed class and preserves all other marks. Summing over assignments bounds its probability even conditional on any other specified classes being marked. Iteration proves the lemma.
+\end{proof}
+
+\subsubsection{From Posteriors to Welfare}
+Fix the observations and rule coins. Let $N_j$ count output names observed in band $j$, let $U_0$ count output names absent from all prefixes, and put $J_j=|S\cap Y_j|$. Conditional on any marking, each band's remaining hidden names are uniform among at least $m-sR\ge m/2$ unseen labels. By Lemma~\ref{lem:posterior}, expanding over ordered tuples gives
+\[
+ \E[(J_j)_z\mid\text{data, coins}]
+ \le (4e\alpha N_j+2kU_0/m)^z .
+\]
+The base is bounded and $\sum_j N_j\le k$. The factorial-moment argument of \eqref{eq:hyp} yields
+\begin{equation}\label{eq:momentj}
+ \frac1Q\sum_j\E J_j^p
+ \lessP\frac{k\alpha}{Q}+\frac{k^2}{m}
+ \lessP (xQ)^{-a}.
+\end{equation}
+For the last step use $k\alpha/Q=(xQ)^{-a}$ and $Q^p\lessP x$.
+
+Given the pools, consider welfare per voter in the population distribution, denoted by $\bar W_j$ with optimum $\bar V_j$. Choosing $Y_j$ earns at least $b_j\alpha/r_j\ge\alpha/2$. For any $S$,
+\[
+ \bar W_j(S)\le\frac1m+
+ \frac{b_j\alpha}{r_j}\frac{J_j}{k}
+ +\frac{b_j\alpha k}{M}.
+\]
+The last term bounds all hits from public positions by a union bound. It is $O(1/m)$ by \eqref{eq:sizes}. Thus \eqref{eq:momentj} and $(m\alpha)^{-p}=k^{-p}(xQ)^{-a}$ give
+\[
+ \frac1Q\sum_j\E\left(\frac{\bar W_j(S)}{\bar V_j}\right)^p
+ \lessP \frac1{k^p(xQ)^a}.
+\]
+For any finite $n\ge m^2$, we have $s\le L_0\le m$, so sampled voters contribute at most $s/n\le1/m$ per capita. Fix the active band $j$, the pools, the sampled identities and rankings, and $S$. The remaining voters' welfare contributions are independent with mean $\bar W_j(S)$. Their sum divided by $n$ has $p$th moment $O_P(\bar W_j(S)^p+n^{-p})$ (Supplement~B). Averaging over the data, pools, rule and $j$ and applying \eqref{eq:momentj} gives $\E[(W(S)/n)^p]\lessP m^{-p}$, while $\E[(V/n)^p]\ge(\alpha/2)^p$. Averaging the cross-multiplied guarantee over elections yields the lower bound of order $(m\alpha)^p$. Since $Q\asymp\log y$, this proves the logarithmic term.
+
+Taking the maximum of these lower bounds and the census bound proves Theorem~\ref{thm:sample}. Indeed the sum defining $g$ is within a factor of three of its largest term, and the cap $x$ distributes over maxima.
+
+\section{Discussion}
+For expected welfare, a sample of order $k\sqrt m$ voters can match the distortion rate of a census as $m/k^2$ grows. Even a logarithmic reduction in sample size can matter. For one winner with complete rankings and $1\le s\le\sqrt m$, Theorem~\ref{thm:sample} gives
+\[
+ \D_{1,s}\asymp\sqrt{m\big(1+\log(\sqrt m/s)\big)}.
+\]
+At $s=\lfloor\sqrt m/\log m\rfloor$ the loss relative to a census grows as $\sqrt{\log\log m}$. A fixed higher moment allows far fewer replies because selecting even one valuable representative can contribute substantially to that moment. The two lower bounds distinguish uncertainty about which groups exist from uncertainty about how much their rankings mean. The results concern a fixed common ballot depth and hold at every fixed population size $n\ge m^2$. They leave open how adaptive elicitation or a prescribed small electorate changes the information requirements.
+
+\section*{Ethical Statement}
+These bounds can inform the design of preference surveys for selecting a shared set of options. They rely on a unit-sum normalization and equal weight per voter. High total welfare can coexist with poor representation for a minority. Higher moments also favor occasional successes, so using the smaller sample requirements for decisions that need reliable outcomes could be misleading.
+
+\section*{Use of AI}
+OpenAI Codex assisted with problem selection, literature searches, theorem formulation, proofs, Lean formalization, figures and language editing. Checks included comparisons with the cited papers, rederivation of bounds and separate AI reviews. Supplement~C lists the results checked in Lean, including the census mean bounds, the one-ballot guarantee and a second-moment lower bound for one winner. The full sampling theorem relies on the mathematical proofs in the paper. The selection rules and lower bounds use no learned model.
+
+\clearpage
+\bibliographystyle{named}
+\bibliography{voting}
+\end{document}

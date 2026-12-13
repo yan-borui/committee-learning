@@ -1,0 +1,68 @@
+Voting.first : Voting.First
+def Voting.First : Prop :=
+∀ (m k t : ℕ),
+  0 < k →
+    k ≤ m →
+      0 < t →
+        t ≤ m → Voting.Upper m k t 1 (16 * Voting.firstRate m k t) ∧ Voting.Lower m k t 1 (Voting.firstRate m k t / 8)
+'Voting.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.logLower {d M m t : ℕ} (hd : 0 < d) (hM : M = d * 2 ^ (4 * d)) (hm : m = d ^ 2 * 2 ^ (6 * d)) (ht : 0 < t)
+  (htm : t ≤ m) : Voting.Lower m 1 t 2 (↑d * ↑M / 17)
+'Voting.logLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.logLowerInterval {d M m t : ℕ} (hd : 0 < d) (hM : M = d * 2 ^ (4 * d)) (hlo : d ^ 2 * 2 ^ (6 * d) ≤ m)
+  (hhi : m ≤ d ^ 2 * 2 ^ (7 * d)) (_ht : 0 < t) (htm : t ≤ m) : Voting.Lower m 1 t 2 (↑d * ↑M / 17)
+'Voting.logLowerInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.logLowerAll {m t : ℕ} (hm : 2 ^ 54 ≤ m) (ht : 0 < t) (htm : t ≤ m) :
+  Voting.Lower m 1 t 2 ((↑m * ↑(Nat.log 2 m)) ^ (2 / 3) / 2975)
+'Voting.logLowerAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.assigned_sum {m n : ℕ} (u : Voting.Utility m n) (c : Fin n → Fin m) (I : Finset (Fin n)) :
+  ∑ a, Voting.assigned u c I a = ∑ i ∈ I, u i (c i)
+'Voting.assigned_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.assigned_moment {m n k t : ℕ} {σ : Voting.Profile m t n} {u : Voting.Utility m n} (hu : Voting.Valid σ u)
+  (c : Fin n → Fin m) (I : Finset (Fin n)) (μ : Voting.Lottery m k) {p : ℝ} (hp : 1 ≤ p) :
+  ∑ a, Voting.inclusion μ a * Voting.assigned u c I a ^ p ≤ Voting.moment p u μ
+'Voting.assigned_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.sampleReplay {n r s : ℕ} (hn : 0 < n) (hr : r ≤ s) :
+  ∃ q,
+    (∀ (I : Voting.Committee n (min s n)) (v : Fin r → Fin n), 0 ≤ q I v) ∧
+      (∀ (I : Voting.Committee n (min s n)), ∑ v, q I v = 1) ∧
+        (∀ (I : Voting.Committee n (min s n)) (v : Fin r → Fin n) (j : Fin r), v j ∉ ↑I → q I v = 0) ∧
+          ∀ (v : Fin r → Fin n),
+            (∑ I, q I v) / ↑(Fintype.card (Voting.Committee n (min s n))) = 1 / ↑(Fintype.card (Fin r → Fin n))
+'Voting.sampleReplay' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.freshLoss {n N : ℕ} (hn : 0 < n) (j : Fin N) {B : Type} (T : (Fin N → Fin n) → B)
+  (hpast : ∀ (v w : Fin N → Fin n), (∀ l < j, v l = w l) → T v = T w) (loss : B → Fin n → ℝ) :
+  ∑ v, loss (T v) (v j) = ∑ v, (∑ i, loss (T v) i) / ↑n
+'Voting.freshLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.conditionalMoment {A : Type} [Fintype A] {n r : ℕ} (hr : r ≤ n) (p : ℝ) (hp : 1 ≤ p) (w x : A → ℝ)
+  (hw : ∀ (a : A), 0 ≤ w a) (hw1 : ∑ a, w a = 1) (hx : ∀ (a : A), x a ∈ Set.Icc 0 1) :
+  ∑ f, (∏ i, w (f i)) * (∑ i, x (f i)) ^ p ≤ (p * (1 + ↑n * ∑ a, w a * x a)) ^ p * Real.exp (Real.exp 1 - 1)
+'Voting.conditionalMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.oneBallotMoment {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (p : ℝ) (hp : 1 ≤ p) {σ : Voting.Profile m m n}
+  {u : Voting.Utility m n} (hu : Voting.Valid σ u) (a : Fin m) :
+  ((↑n / ↑m) ^ p +
+        Voting.welfare u (Voting.Pool.single a) / (↑n * Voting.harmonicSum m) *
+          Voting.welfare u (Voting.Pool.single a) ^ p) /
+      2 ≤
+    Voting.observed (Voting.oneSample (Voting.ballotLottery hm)) hn σ u p
+'Voting.oneBallotMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.oneBallotUpper {m : ℕ} (hm : 0 < m) (p : ℝ) (hp : 1 ≤ p) :
+  Voting.SampleUpper m 1 m 1 p (2 * (↑m * Voting.harmonicSum m) ^ (p / (p + 1)))
+'Voting.oneBallotUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.oneFromSample {m k t s : ℕ} (hs : 0 < s) (g : (Fin t ↪ Fin m) → Voting.Lottery m k) :
+  ∃ f,
+    ∀ (n : ℕ) (hn : 0 < n) (σ : Voting.Profile m t n) (u : Voting.Utility m n) (p : ℝ),
+      Voting.observed f hn σ u p = Voting.observed (Voting.oneSample g) hn σ u p
+'Voting.oneFromSample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.harmonicSampleUpper {m s : ℕ} (hm : 0 < m) (hs : 0 < s) (p : ℝ) (hp : 1 ≤ p) :
+  Voting.SampleUpper m 1 m s p (2 * (↑m * Voting.harmonicSum m) ^ (p / (p + 1)))
+'Voting.harmonicSampleUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.lower_sample {m k t s : ℕ} {p D : ℝ} (h : Voting.Lower m k t p D) : Voting.SampleLower m k t s p D
+'Voting.lower_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.sampledLogLower {m t s : ℕ} (hm : 2 ^ 54 ≤ m) (ht : 0 < t) (htm : t ≤ m) :
+  Voting.SampleLower m 1 t s 2 ((↑m * ↑(Nat.log 2 m)) ^ (2 / 3) / 2975)
+'Voting.sampledLogLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Voting.fullRankSecond {m s : ℕ} (hm : 2 ^ 54 ≤ m) (hs : 0 < s) :
+  Voting.SampleLower m 1 m s 2 ((↑m * ↑(Nat.log 2 m)) ^ (2 / 3) / 2975) ∧
+    Voting.SampleUpper m 1 m s 2 (4 * (↑m * ↑(Nat.log 2 m)) ^ (2 / 3))
+'Voting.fullRankSecond' depends on axioms: [propext, Classical.choice, Quot.sound]
